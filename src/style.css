@@ -163,6 +163,7 @@ input:focus-visible {
   height: var(--hud-control);
   display: flex;
   align-items: center;
+  gap: 10px;
 }
 
 #data-source a {

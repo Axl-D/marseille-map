@@ -53,6 +53,11 @@ import {
 } from "./layers-control.ts";
 import { STYLE_URL, rewriteOpenFreeMapUrl } from "./basemap.ts";
 import { MAP_MAX_BOUNDS, minZoomToFitBounds } from "./map-bounds.ts";
+import {
+  findQuartierBySlug,
+  parseQuartierPath,
+  pathForPinnedQuartier,
+} from "./quartier-path.ts";
 
 setWorkerUrl(maplibreWorker);
 
@@ -401,8 +406,17 @@ function addLayers(
   restackLabels(map);
 }
 
+function syncPinnedPath(id: number | null): void {
+  const name = id === null ? null : quartierById.get(id)?.properties.name;
+  const next = pathForPinnedQuartier(name, window.location.hash);
+  const current = `${window.location.pathname}${window.location.hash}`;
+  if (current === next) return;
+  history.replaceState(null, "", next);
+}
+
 function applyPanel(map: MlMap, next: PanelState): void {
   const prev = panelState.shown;
+  const pinnedChanged = panelState.pinned !== next.pinned;
   if (prev === next.shown && panelState.pinned === next.pinned) {
     panelState = next;
     return;
@@ -415,6 +429,16 @@ function applyPanel(map: MlMap, next: PanelState): void {
     map.setFeatureState({ source: "quartiers", id: next.shown }, { hover: true });
   }
   showPanel(next.shown === null ? null : (quartierById.get(next.shown) ?? null));
+  if (pinnedChanged) syncPinnedPath(next.pinned);
+}
+
+function openPathQuartier(map: MlMap, features: QuartierFeature[]): void {
+  const slug = parseQuartierPath(window.location.pathname);
+  if (!slug) return;
+  const feature = findQuartierBySlug(features, slug);
+  if (!feature) return;
+  applyPanel(map, pinQuartier(feature.properties.id));
+  fitQuartier(map, feature.properties.id);
 }
 
 function bindPointer(map: MlMap): void {
@@ -527,6 +551,7 @@ async function boot(): Promise<void> {
     }
     addLayers(map, q, quartierLabels, arrLabels, quartierLines);
     bindPointer(map);
+    openPathQuartier(map, q.features);
     if (map.getZoom() >= IRIS_LOAD_ZOOM) void ensureIris(map);
     map.on("zoomend", () => {
       if (map.getZoom() >= IRIS_LOAD_ZOOM) void ensureIris(map);

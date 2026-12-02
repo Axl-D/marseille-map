@@ -3,8 +3,40 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Marseille — 111 quartiers</title>
+    <meta
+      name="description"
+      content="Carte des 16 arrondissements et 111 quartiers officiels de Marseille. Contours IGN / INSEE (IRIS). Pas de POI."
+    />
+    <link rel="canonical" href="https://marseille-map.vercel.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:url" content="https://marseille-map.vercel.app/" />
+    <meta property="og:title" content="Marseille — 111 quartiers" />
+    <meta
+      property="og:description"
+      content="Carte des 16 arrondissements et 111 quartiers officiels de Marseille. Contours IGN / INSEE (IRIS)."
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Map",
+        "name": "Marseille — 111 quartiers",
+        "url": "https://marseille-map.vercel.app/",
+        "inLanguage": "fr",
+        "description": "Carte des 16 arrondissements et 111 quartiers officiels de Marseille.",
+        "about": {
+          "@type": "Dataset",
+          "name": "Contours IRIS Marseille",
+          "creator": { "@type": "Organization", "name": "IGN / INSEE" },
+          "spatialCoverage": "Marseille, France",
+          "variableMeasured": "111 quartiers, 16 arrondissements"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="map"></div>
@@ -15,6 +47,7 @@
       <ul id="info-iris"></ul>
     </aside>
     <div id="data-source">
+      <a href="/quartiers">Quartiers</a>
       <a
         href="https://geoservices.ign.fr/contoursiris"
         target="_blank"

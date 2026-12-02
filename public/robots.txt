@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /basemap/
+
+Sitemap: https://marseille-map.vercel.app/sitemap.xml

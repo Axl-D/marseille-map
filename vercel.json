@@ -1,6 +1,18 @@
 {
   "rewrites": [
     {
+      "source": "/quartiers",
+      "destination": "/quartiers.html"
+    },
+    {
+      "source": "/quartier/:slug",
+      "destination": "/quartier/:slug.html"
+    },
+    {
+      "source": "/quartier/:slug/",
+      "destination": "/quartier/:slug.html"
+    },
+    {
       "source": "/basemap/:path*",
       "destination": "https://tiles.openfreemap.org/:path*"
     }
