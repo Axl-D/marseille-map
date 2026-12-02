@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-02
+
+### Added
+
+- Crawlable `/quartier/{slug}` pages for all 111 quartiers: unique title, canonical, Place JSON-LD, map flies to the quartier and pins it
+- `/quartiers` directory by arrondissement, `robots.txt`, and a 113-URL sitemap
+- Short README
+
+### Changed
+
+- Pinning a quartier (click or search) updates the path; `#zoom/lat/lng` stays the camera permalink
+
+### Fixed
+
+- La Blancarde is in the 4e (was 12e: IRIS arrondissement taken from `INSEE_COG` instead of `CODE_IRIS`)
+
 ## [0.1.1] - 2026-11-25
 
 ### Fixed
@@ -41,6 +57,7 @@ Initial public map.
 - Calques toggles for fills, outlines, names, IRIS, and street labels
 - Vercel deploy with Node 26.x
 
+[0.2.0]: https://github.com/Axl-D/marseille-map/releases/tag/v0.2.0
 [0.1.1]: https://github.com/Axl-D/marseille-map/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Axl-D/marseille-map/releases/tag/v0.1.0
 [0.0.0]: https://github.com/Axl-D/marseille-map/commit/2168a31
