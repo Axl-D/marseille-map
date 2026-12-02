@@ -176,6 +176,8 @@ test("homepage has canonical, description, Quartiers link, and JSON-LD", () => {
   const html = readFileSync(join(root, "index.html"), "utf8");
   assert.match(html, /rel="canonical"/);
   assert.match(html, /name="description"/);
+  assert.match(html, /name="google-site-verification"/);
+  assert.match(html, /content="RhQ5O0d5PsuQ40RtWXKyzb9B8CK-UbR83wBFjA7PS7k"/);
   assert.match(html, /href="\/quartiers"/);
   assert.match(html, /application\/ld\+json/);
   assert.match(html, /favicon.ico/);
