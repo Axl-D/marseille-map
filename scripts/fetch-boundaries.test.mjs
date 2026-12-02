@@ -172,6 +172,54 @@ test("stripIrisFeature keeps code, name, type, arrondissement", () => {
   });
 });
 
+test("stripIrisFeature takes arrondissement from CODE_IRIS when INSEE_COG disagrees", () => {
+  const stripped = stripIrisFeature({
+    type: "Feature",
+    properties: {
+      CODE_IRIS: "132040101",
+      NOM_IRIS: "Chemin de Fer",
+      TYP_IRIS: "H",
+      INSEE_COG: "13212",
+      NOM_COM: "Marseille 12e Arrondissement",
+    },
+    geometry: { type: "Polygon", coordinates: [] },
+  });
+  assert.equal(stripped.properties.arrondissement, "4");
+  assert.equal(stripped.properties.quartier_insee, "1320401");
+});
+
+test("La Blancarde is in the 4th arrondissement", () => {
+  const quartiers = JSON.parse(readFileSync(quartiersPath, "utf8"));
+  const blancarde = quartiers.features.find((f) => f.properties.name === "La Blancarde");
+  assert.ok(blancarde, "La Blancarde quartier");
+  assert.equal(blancarde.properties.ref_insee, "1320401");
+  assert.equal(blancarde.properties.arrondissement, "4");
+});
+
+function inseeArrondissement(code) {
+  const match = String(code ?? "").match(/^132(\d{2})/);
+  return match ? String(Number(match[1])) : null;
+}
+
+test("every IRIS and quartier arrondissement matches the INSEE code prefix", () => {
+  const iris = JSON.parse(readFileSync(join(root, "data/full/iris.geojson"), "utf8"));
+  const quartiers = JSON.parse(readFileSync(quartiersPath, "utf8"));
+  const irisMism = iris.features.filter(
+    (f) => f.properties.arrondissement !== inseeArrondissement(f.properties.code_iris),
+  );
+  const quartierMism = quartiers.features.filter(
+    (f) => f.properties.arrondissement !== inseeArrondissement(f.properties.ref_insee),
+  );
+  assert.deepEqual(
+    irisMism.map((f) => `${f.properties.name} ${f.properties.code_iris}→${f.properties.arrondissement}`),
+    [],
+  );
+  assert.deepEqual(
+    quartierMism.map((f) => `${f.properties.name} ${f.properties.ref_insee}→${f.properties.arrondissement}`),
+    [],
+  );
+});
+
 function squarePoly(id, ring, properties) {
   return {
     type: "Feature",

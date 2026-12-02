@@ -37,6 +37,12 @@ export function osmRelationId(feature) {
   return match ? Number(match[1]) : null;
 }
 
+/** Marseille IRIS / quartier INSEE codes are 132AA… → municipal arrondissement AA. */
+export function arrondissementFromIrisCode(code) {
+  const match = String(code ?? "").match(/^132(\d{2})/);
+  return match ? String(Number(match[1])) : null;
+}
+
 export function arrondissementNumber(props = {}) {
   const insee = String(props["ref:INSEE"] ?? props.ref_insee ?? "");
   const inseeMatch = insee.match(/^132(\d{2})$/);
@@ -151,6 +157,15 @@ export function validateCollections(quartiers, arrondissements) {
   if (missing.length) {
     const names = missing.map((f) => f.properties.name || f.id).join(", ");
     throw new Error(`${missing.length} quartiers missing arrondissement: ${names}`);
+  }
+
+  const wrongArr = quartiers.features.filter((f) => {
+    const expected = arrondissementFromIrisCode(f.properties.ref_insee);
+    return expected && f.properties.arrondissement !== expected;
+  });
+  if (wrongArr.length) {
+    const names = wrongArr.map((f) => f.properties.name || f.id).join(", ");
+    throw new Error(`${wrongArr.length} quartiers arrondissement ≠ INSEE code: ${names}`);
   }
 }
 
@@ -293,7 +308,10 @@ export function stripIrisFeature(feature) {
       name: props.NOM_IRIS ?? props.name ?? "",
       code_iris: code,
       typ_iris: props.TYP_IRIS ?? props.typ_iris ?? "",
-      arrondissement: arrondissementNumber({ "ref:INSEE": cog }) ?? "",
+      arrondissement:
+        arrondissementFromIrisCode(code) ??
+        arrondissementNumber({ "ref:INSEE": cog }) ??
+        "",
       quartier: "",
       quartier_insee: code.slice(0, 7),
     },
@@ -499,6 +517,10 @@ function asIrisFeature(feature) {
         quartier_insee:
           feature.properties.quartier_insee || code.slice(0, 7),
         quartier: feature.properties.quartier ?? "",
+        arrondissement:
+          arrondissementFromIrisCode(code) ??
+          feature.properties.arrondissement ??
+          "",
       },
     };
   }
@@ -529,7 +551,8 @@ export function bakeFromIris(raw, osmQuartiers) {
     const name =
       majorityIrisQuartierName(members) ||
       nameQuartier(geometry, code, osmQuartiers);
-    const arrondissement = members[0].properties.arrondissement;
+    const arrondissement =
+      arrondissementFromIrisCode(code) ?? members[0].properties.arrondissement;
     const id = Number(code);
     quartiers.features.push({
       type: "Feature",
@@ -602,6 +625,17 @@ export function validateIris(iris) {
       .map((f) => f.properties?.name || f.properties?.code_iris || f.id)
       .join(", ");
     throw new Error(`${missing.length} IRIS missing name or quartier: ${names}`);
+  }
+  const wrongArr = iris.features.filter((f) => {
+    const expected = arrondissementFromIrisCode(f.properties?.code_iris);
+    return expected && f.properties?.arrondissement !== expected;
+  });
+  if (wrongArr.length) {
+    const names = wrongArr
+      .slice(0, 8)
+      .map((f) => `${f.properties?.name}:${f.properties?.arrondissement}`)
+      .join(", ");
+    throw new Error(`${wrongArr.length} IRIS arrondissement ≠ CODE_IRIS: ${names}`);
   }
 }
 
