@@ -180,6 +180,15 @@ test("homepage has canonical, description, Quartiers link, and JSON-LD", () => {
   assert.match(html, /content="RhQ5O0d5PsuQ40RtWXKyzb9B8CK-UbR83wBFjA7PS7k"/);
   assert.match(html, /href="\/quartiers"/);
   assert.match(html, /application\/ld\+json/);
+  assert.match(html, /"@type": "Dataset"/);
+  assert.match(
+    html,
+    /"description": "Contours IRIS de Marseille, coédition IGN et INSEE\. Découpage en 16 arrondissements et 111 quartiers officiels\."/,
+  );
+  assert.match(
+    html,
+    /"license": "https:\/\/www\.etalab\.gouv\.fr\/licence-ouverte-open-licence"/,
+  );
   assert.match(html, /favicon.ico/);
 });
 
